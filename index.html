@@ -156,7 +156,18 @@
   </ul>
 </div>
 
-<h2 class="sec">六、安全与回滚</h2>
+<h2 class="sec">六、问题修复记录（2026-12-05）</h2>
+<div class="card">
+  <table>
+    <tr><th>问题</th><th>根因</th><th>修复</th><th>验证</th></tr>
+    <tr><td>登录后 502 Bad Gateway</td><td>PHP 改 Unix socket 后，10 个站点配置里残留 14 处 <code>fastcgi_pass 127.0.0.1:9000</code>，而该端口的 docker-proxy 后端已无人监听。登录实际收口在 <code>openapi.innerlens.top/login</code>，正好命中。</td><td>全部 14 处批量改为 <code>unix:/www/run/php-fpm.sock</code>，nginx -t 通过后 reload。</td><td class="good">openapi 登录页 502→200，浏览器实测正常渲染表单，修复后无新 upstream 错误。</td></tr>
+    <tr><td>切到新版回不去旧版</td><td>切换按钮只往 <code>.footer-inner nav</code> 里插，而首页 footer 没有 <code>&lt;nav&gt;</code>，按钮根本没出现。</td><td>改为找不到 nav 时在左下角创建固定切换按钮；并把 <code>/__edition.js</code> 的缓存头改为 no-cache，避免旧脚本继续生效。</td><td class="good">浏览器实测 Beta → 稳定版 → Beta 来回切换成功，反馈按钮状态同步正确。</td></tr>
+    <tr><td>公告栏没更新</td><td>公告来自 <code>private/announcement.json</code>（不在 version.json 签名清单里），仍是 15a5203 的 4 条旧记录。</td><td>置顶写入 2.0.0-beta 的新公告（6 条亮点），保留全部历史条目。</td><td class="good">浏览器可见「2.0.0-beta · f9840ff · 共 4 条更新」，app.js 哈希未变，正版校验仍有效。</td></tr>
+  </table>
+  <p class="note">另：更新公告页 <code>/changelog</code> 已加入首页公告栏的「查看更新公告」链接，用户可直接点开。</p>
+</div>
+
+<h2 class="sec">七、安全与回滚</h2>
 <div class="card">
   <p style="margin:0 0 10px">改动前已完成完整备份（含站点文件、配置、SQLite 在线一致性备份），SHA256 全部校验通过：</p>
   <p style="margin:0 0 10px"><code>/root/il-full-backup-20261204-234433</code>（站点+数据库+配置）<br>
